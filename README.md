@@ -7,3 +7,5 @@ The Pages deployment builds the shared source from [hellven73/pixelos](https://g
 - Gaming: https://hellven73.github.io/pixel-arcade/
 
 The original arcade release source remains in this repository and the backup branch for rollback. Vercel/custom-domain configuration is retained to preserve the existing gaming backend and database.
+
+PixelStudy launches from its dedicated Pages address: https://hellven73.github.io/pixelstudy/.
