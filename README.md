@@ -1,7 +1,9 @@
-# Pixel Arcade
+# PixelOS · Main platform
 
-Browser games and community features.
+The Pages deployment builds the shared source from [hellven73/pixelos](https://github.com/hellven73/pixelos). Both deployments use the same application registry and source. The main platform refreshes every 15 minutes (GitHub may delay scheduled jobs), on push and on manual dispatch.
 
-[Open Pixel Arcade](https://pixelarcade.com.au/)
+- Main: https://hellven73.github.io/pixel/
+- Secondary: https://hellven73.github.io/pixelos/
+- Gaming: https://hellven73.github.io/pixel-arcade/
 
-Third-party components retain their original licences and attribution notices.
+The original arcade release source remains in this repository and the backup branch for rollback. Vercel/custom-domain configuration is retained to preserve the existing gaming backend and database.

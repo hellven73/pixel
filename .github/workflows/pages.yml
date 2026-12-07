@@ -1,69 +1,47 @@
-name: Deploy Pixel Arcade
+name: Deploy main PixelOS from shared source
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
-permissions: {}
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 concurrency:
-  group: pages-${{ github.ref }}
+  group: main-pixelos-pages
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: hellven73/pixel-portal
-          ref: 0b248641a8bae631637ef85c7cded025f48f107d
-          path: origin-pages
+          repository: hellven73/pixelos
+          ref: main
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            origin-pages/package-lock.json
-      - name: Build upstream arcade
-        working-directory: origin-pages
-        run: npm ci --ignore-scripts && npm run build:pages
-      - name: Build and test PixelAI
-        env:
-          PIXELAI_ENDPOINT: ${{ vars.PIXELAI_ENDPOINT }}
-          PIXELAI_SITE_KEY: ${{ vars.PIXELAI_SITE_KEY }}
-        run: |
-          npm ci --ignore-scripts
-          npm test
-          node pixelai-build.mjs origin-pages/github-pages-dist
-      - name: Test desktop and mobile browser flows
-        if: github.event_name == 'pull_request'
-        run: |
-          npx playwright install chromium --with-deps
-          node build-vercel.mjs
-          npm run test:browser
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
-          path: origin-pages/github-pages-dist
+          path: dist
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
-        id: deployment
+        id: deploy
