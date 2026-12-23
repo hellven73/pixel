@@ -1,4 +1,4 @@
-name: Deploy main PixelOS from shared source
+name: Redirect legacy PixelOS URL
 on:
   push:
     branches: [main]
@@ -11,24 +11,35 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: main-pixelos-pages
+  group: legacy-pixelos-redirect
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: hellven73/pixelos
-          ref: main
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm test
-      - run: npm run build
+      - name: Create redirect page
+        run: |
+          mkdir -p dist
+          cat > dist/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width,initial-scale=1">
+              <meta http-equiv="refresh" content="0;url=https://hellven73.github.io/pixelos/">
+              <link rel="canonical" href="https://hellven73.github.io/pixelos/">
+              <title>PixelOS</title>
+            </head>
+            <body>
+              <p>Opening <a id="link" href="https://hellven73.github.io/pixelos/">PixelOS</a>…</p>
+              <script>
+                const target = "https://hellven73.github.io/pixelos/" + location.search + location.hash;
+                document.getElementById("link").href = target;
+                location.replace(target);
+              </script>
+            </body>
+          </html>
+          EOF
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
